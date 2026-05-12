@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Demo N8N</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        height: 100vh;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        margin: 0;
+      }
+      .login-container {
+        background: #fff;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 350px;
+        text-align: center;
+      }
+      .login-container h2 {
+        margin-bottom: 1.5rem;
+        color: #333;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+        text-align: left;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-size: 0.9rem;
+        color: #555;
+      }
+      .form-group input {
+        max-width: -webkit-fill-available;
+        width: 100%;
+        padding: 0.6rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 1rem;
+      }
+      button {
+        width: 100%;
+        padding: 0.75rem;
+        background: #667eea;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+      button:hover {
+        background: #556cd6;
+      }
+      .error {
+        margin-top: 1rem;
+        color: red;
+        font-size: 0.9rem;
+      }
+      .success {
+        margin-top: 1rem;
+        color: green;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h2>Demo N8N Login</h2>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" />
+      </div>
+      <button onclick="login()">Login</button>
+      <p id="message"></p>
+    </div>
+
+    <script>
+      async function login() {
+        const username = document.getElementById("username").value.trim()
+        const password = document.getElementById("password").value.trim()
+        const message = document.getElementById("message")
+
+        message.textContent = "" // reset message
+
+        if (!username || !password) {
+          message.textContent = "Username and password are required."
+          message.className = "error"
+          return
+        }
+
+        try {
+          const res = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+            credentials: "include", // important for cookie
+          })
+
+          if (!res.ok) {
+            message.textContent = "Invalid login. Please try again."
+            message.className = "error"
+            return
+          }
+
+          // Success
+          message.textContent = "Login successful! Redirecting..."
+          message.className = "success"
+
+          setTimeout(() => {
+            window.location.href = "/api-docs"
+          }, 800)
+        } catch (err) {
+          message.textContent = "Something went wrong. Try again later."
+          message.className = "error"
+        }
+      }
+    </script>
+  </body>
+</html>
